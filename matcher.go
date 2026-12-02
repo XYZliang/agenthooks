@@ -124,6 +124,14 @@ func canonicalNativeNames(p Provider, c CanonicalTool) []string {
 		{ProviderGemini, ToolSearch}:    {"search_file_content", "glob", "list_directory"},
 		{ProviderGemini, ToolFetch}:     {"web_fetch", "google_web_search"},
 
+		{ProviderCodeBuddy, ToolShell}:     {"Bash", "PowerShell"},
+		{ProviderCodeBuddy, ToolFileRead}:  {"Read", "NotebookRead"},
+		{ProviderCodeBuddy, ToolFileWrite}: {"Write"},
+		{ProviderCodeBuddy, ToolFileEdit}:  {"Edit", "MultiEdit", "NotebookEdit"},
+		{ProviderCodeBuddy, ToolSearch}:    {"Grep", "Glob"},
+		{ProviderCodeBuddy, ToolFetch}:     {"WebFetch", "WebSearch"},
+		{ProviderCodeBuddy, ToolTask}:      {"Agent", "Task"},
+
 		{ProviderAntigravity, ToolShell}:     {"run_command"},
 		{ProviderAntigravity, ToolFileRead}:  {"read_file", "view_file"},
 		{ProviderAntigravity, ToolFileWrite}: {"write_to_file"},
@@ -145,7 +153,7 @@ func CompileMatcher(p Provider, m ToolMatcher) (expr string, ok bool) {
 		return "", true
 	}
 	switch p {
-	case ProviderClaudeCode, ProviderCodex, ProviderGemini, ProviderKimi:
+	case ProviderClaudeCode, ProviderCodex, ProviderGemini, ProviderKimi, ProviderCodeBuddy:
 		// Kimi shares Claude's mcp__<server>__<tool> dialect with the
 		// configured name verbatim (verified against kimi-code 0.22.2), so
 		// its MCP globs compile natively.

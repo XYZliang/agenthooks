@@ -97,6 +97,8 @@ func Render(m Manifest, t Target) (fs.FS, error) {
 		return renderKimi(m, t)
 	case agenthooks.ProviderAntigravity:
 		return renderAntigravity(m, t)
+	case agenthooks.ProviderCodeBuddy:
+		return renderCodeBuddy(m, t)
 	case agenthooks.ProviderCopilotCLI:
 		return renderCopilot(m, t)
 	case agenthooks.ProviderVSCodeCopilot:

@@ -24,6 +24,10 @@ const (
 	// Antigravity CLI (agy) succeeded Gemini CLI; its hooks dialect is unrelated
 	// to Gemini's, so it is a provider of its own.
 	ProviderAntigravity Provider = "antigravity"
+	// CodeBuddy covers the CodeBuddy Code CLI and the agent-harness that
+	// CodeBuddy IDE 5.x embeds (locally and on Remote SSH hosts): one engine,
+	// one hooks dialect, told apart by the payload's "client" field.
+	ProviderCodeBuddy Provider = "codebuddy"
 	// Copilot ships two dialects behind one product name, so a consumer
 	// switching on "is this Copilot?" must consider both constants.
 	ProviderCopilotCLI    Provider = "copilot-cli"    // GitHub Copilot CLI (camelCase dialect)

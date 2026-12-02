@@ -71,6 +71,8 @@ func decodePayload(p Provider, v Variant, conf DetectionConfidence, now time.Tim
 		return decodeKimi(v, conf, now, payload)
 	case ProviderAntigravity:
 		return decodeAntigravity("", v, conf, now, payload)
+	case ProviderCodeBuddy:
+		return decodeCodeBuddy(v, conf, now, payload)
 	case ProviderCopilotCLI:
 		return decodeCopilot(v, conf, now, payload)
 	case ProviderVSCodeCopilot:
@@ -120,6 +122,8 @@ func encodeDecision(typed any, d decisionCore) (wireResponse, error) {
 		return encodeKimi(base, d)
 	case ProviderAntigravity:
 		return encodeAntigravity(base, d)
+	case ProviderCodeBuddy:
+		return encodeCodeBuddy(base, d)
 	case ProviderCopilotCLI:
 		return encodeCopilot(base, d)
 	case ProviderVSCodeCopilot:

@@ -68,6 +68,8 @@ func FixtureDir(p agenthooks.Provider) string {
 		return "kimi"
 	case agenthooks.ProviderAntigravity:
 		return "antigravity"
+	case agenthooks.ProviderCodeBuddy:
+		return "codebuddy"
 	case agenthooks.ProviderCopilotCLI:
 		return "copilot"
 	case agenthooks.ProviderVSCodeCopilot:

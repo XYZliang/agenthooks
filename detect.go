@@ -37,6 +37,7 @@ var validProviders = map[Provider]bool{
 	ProviderOpenClaw:    true,
 	ProviderKimi:        true,
 	ProviderAntigravity: true,
+	ProviderCodeBuddy:   true,
 	ProviderCopilotCLI:  true,
 	// VS Code ships no provider env marker and no field Claude Code doesn't
 	// also send, so this one is reachable by the generated --provider flag
@@ -77,6 +78,8 @@ func parseArgs(args []string) (*invocation, error) {
 				p = ProviderKimi
 			case "agy":
 				p = ProviderAntigravity
+			case "cbc", "codebuddy-code", "codebuddy-ide":
+				p = ProviderCodeBuddy
 			case "copilot":
 				// Configs generated before the Copilot split still pass the
 				// old slug; rejecting it would fail every installed hook.
@@ -144,6 +147,11 @@ func detectFromEnv() (Provider, bool) {
 	if os.Getenv("OPENCODE_SERVER") != "" || os.Getenv("OPENCODE") != "" {
 		return ProviderOpenCode, true
 	}
+	// CodeBuddy cross-sets CLAUDE_PROJECT_DIR and CLAUDE_SESSION_ID into hook
+	// processes (quirk #57), so it must be checked before Claude.
+	if codebuddyEnv() {
+		return ProviderCodeBuddy, true
+	}
 	// Copilot cross-sets CLAUDE_PLUGIN_ROOT/CLAUDE_PROJECT_DIR into hook
 	// processes (observed on CLI 1.0.80), so it must be checked before Claude.
 	if copilotCLIEnv() {
@@ -153,6 +161,13 @@ func detectFromEnv() (Provider, bool) {
 		return ProviderClaudeCode, true
 	}
 	return "", false
+}
+
+// codebuddyEnv reports whether CodeBuddy spawned this hook process. Its hook
+// runner always sets CODEBUDDY_PROJECT_DIR; CODEBUDDY_SESSION_ID rides every
+// session-bound event.
+func codebuddyEnv() bool {
+	return os.Getenv("CODEBUDDY_PROJECT_DIR") != "" || os.Getenv("CODEBUDDY_SESSION_ID") != ""
 }
 
 // copilotCLIEnv reports whether the Copilot CLI spawned this process. These
@@ -200,6 +215,8 @@ func detectFromShape(payload []byte) (Provider, bool) {
 		WorkspacePaths      json.RawMessage `json:"workspacePaths"`
 		Seq                 json.RawMessage `json:"seq"`
 		Hook                string          `json:"hook"`
+		Client              string          `json:"client"`
+		Version             string          `json:"version"`
 		Event               json.RawMessage `json:"event"`
 	}
 	if err := json.Unmarshal(payload, &probe); err != nil {
@@ -229,6 +246,11 @@ func detectFromShape(payload []byte) (Provider, bool) {
 	// is len>0 AND not null — otherwise `"timestamp": null` would read as set.
 	case geminiKinds[probe.HookEventName] != "" && (jsonPresent(probe.Timestamp) || claudeKinds[probe.HookEventName] == ""):
 		return ProviderGemini, true
+	// CodeBuddy is Claude-shaped but stamps every payload with its runtime
+	// ("CLI", "CodeBuddyIDE", ...) and version; no sibling dialect sends
+	// either key alongside hook_event_name.
+	case probe.HookEventName != "" && probe.Client != "" && probe.Version != "":
+		return ProviderCodeBuddy, true
 	case probe.TurnID != "":
 		return ProviderCodex, true
 	// Kimi is Claude-shaped; the reliable discriminators are its tool_call_id
@@ -278,6 +300,12 @@ func detectVariant(p Provider) Variant {
 	case ProviderCursor:
 		if os.Getenv("CURSOR_AGENT") != "" {
 			return VariantCLI
+		}
+	case ProviderCodeBuddy:
+		// A Remote SSH workspace runs the agent-harness on the remote host:
+		// the hook process inherits the server's SSH session (quirk #58).
+		if os.Getenv("SSH_CONNECTION") != "" || os.Getenv("SSH_CLIENT") != "" {
+			return VariantRemote
 		}
 	}
 	return VariantUnknown

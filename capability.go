@@ -76,6 +76,21 @@ var capMatrix = map[Provider]map[EventKind]CapSet{
 		// continuationActive flag stays false across a continue (quirk #54).
 		KindToolPre: caps(CapDeny, CapAsk, CapAllow),
 	},
+	ProviderCodeBuddy: {
+		// PreToolUse reads Claude's schema; ask is honored only where the
+		// classic permission pipeline runs (quirk #59). PermissionRequest
+		// answers allow/deny on decision.behavior (quirk #55); there is no
+		// ask and no updatedInput there. Stop and UserPromptSubmit block via
+		// continue:false (quirk #56).
+		KindToolPre:         caps(CapDeny, CapAsk, CapAllow, CapUpdateInput, CapAddContext, CapSystemMessage, CapStopAgent),
+		KindPermission:      caps(CapDeny, CapAllow, CapSystemMessage, CapStopAgent),
+		KindToolPost:        caps(CapAddContext, CapReplaceOutput, CapSystemMessage, CapStopAgent),
+		KindToolError:       caps(CapAddContext, CapSystemMessage),
+		KindPromptSubmitted: caps(CapDeny, CapAddContext, CapSystemMessage),
+		KindSessionStart:    caps(CapAddContext),
+		KindStop:            caps(CapContinueAgent, CapSystemMessage),
+		KindSubagentStop:    caps(CapContinueAgent, CapSystemMessage),
+	},
 	ProviderOpenCode: {
 		KindToolPre:         caps(CapDeny, CapUpdateInput),
 		KindPromptSubmitted: caps(CapDeny, CapAddContext),

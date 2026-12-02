@@ -74,6 +74,7 @@ type recorderConfig struct {
 	Deny                string `json:"deny,omitempty"`
 	RewriteCommand      string `json:"rewrite_command,omitempty"`
 	ContinueInstruction string `json:"continue_instruction,omitempty"`
+	Permission          string `json:"permission,omitempty"`
 }
 
 // newRecorder links the recorder binary into a per-test directory and writes

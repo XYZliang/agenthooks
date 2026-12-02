@@ -24,6 +24,7 @@ func TestRoundTripNoOpAndRawFidelity(t *testing.T) {
 		agenthooks.ProviderOpenCode,
 		agenthooks.ProviderKimi,
 		agenthooks.ProviderAntigravity,
+		agenthooks.ProviderCodeBuddy,
 		agenthooks.ProviderCopilotCLI,
 		agenthooks.ProviderVSCodeCopilot,
 	}

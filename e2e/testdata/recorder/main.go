@@ -25,6 +25,8 @@ type config struct {
 	Deny string `json:"deny,omitempty"`
 	// RewriteCommand replaces shell tool arguments and explicitly allows the call.
 	RewriteCommand string `json:"rewrite_command,omitempty"`
+	// Permission answers permission.request: "allow", "deny" or "" (no decision).
+	Permission string `json:"permission,omitempty"`
 	// ContinueInstruction is returned from the first agent.stop as
 	// ContinueWith, so a test can assert the agent really kept working. It
 	// fires at most once per sink: providers that never report their own
@@ -114,6 +116,28 @@ func main() {
 		}
 		if rewritten {
 			return agenthooks.Allow().WithUpdatedInput(map[string]any{"command": cfg.RewriteCommand}), nil
+		}
+		return agenthooks.NoDecision(), nil
+	})
+	r.OnPermission(func(_ context.Context, e *agenthooks.PermissionEvent) (agenthooks.ToolPreDecision, error) {
+		appendRecord(cfg.Out, record{
+			Typed:     true,
+			TimeMS:    e.Time.UnixMilli(),
+			Provider:  string(e.Provider),
+			Variant:   string(e.Variant),
+			Native:    e.NativeName,
+			Kind:      string(e.Kind),
+			Session:   e.Session.ID,
+			Tool:      e.Tool.Name,
+			Canonical: string(e.Tool.Canonical),
+			ToolInput: e.Tool.Input,
+			Denied:    cfg.Permission == "deny",
+		})
+		switch cfg.Permission {
+		case "allow":
+			return agenthooks.Allow(), nil
+		case "deny":
+			return agenthooks.Deny("denied by agenthooks e2e permission hook"), nil
 		}
 		return agenthooks.NoDecision(), nil
 	})
